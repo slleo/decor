@@ -1,7 +1,7 @@
 # DECOR: A Declarative Workflow Engine for Reproducible Laboratory Automation
 
-[![License: MIT](https://shields.io)](LICENSE)
-[![Python 3.10+](https://shields.io)](https://python.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://python.org)
 
 
 **DECOR** (Declarative Engine for Cyber-physical Lab Orchestration & Resilience) is an open-source workflow engine for reproducible orchestration of heterogeneous laboratory instrumentation. Instead of writing imperative control scripts, users author multi-device workflows as JSON Schema-validated mission specifications featuring concurrent swimlanes, defined fault-recovery semantics (`on_offline: wait_reconnect`), crash-safe `fsync` audit trails, and a built-in hardware-free simulation mode (`--simulate`) in which the physical drivers are replaced by simulators while the mission scheduler (`TimelineSession`) and the CSV/sidecar persistence layer (`CrashSafeCsvSession`) are the same code as in live operation.
