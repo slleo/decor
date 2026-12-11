@@ -1,0 +1,122 @@
+{
+  "kind": "mission",
+  "name": "manuscript_mission",
+  "description": "Four-device timeline mission: CTD timed scan (1 Hz, 50 s), relay valve ch1 around the OCP window, two 90-degree motor rotations, and a 30 s OCP measurement on parallel swimlanes. Runs in simulate and live mode.",
+  "execution": "timeline",
+  "on_fail": "continue",
+  "on_offline": "wait_reconnect",
+  "reconnect_interval_s": 3.0,
+  "reconnect_max_wait_s": 0.0,
+  "stages": [
+    {
+      "id": "ctd_scan",
+      "label": "CTD - Timed Scan (50 s, 1 Hz)",
+      "lane": "ctd",
+      "start_at_s": 0.0,
+      "device": "ctd",
+      "steps": [
+        {
+          "op": "scan",
+          "duration_s": 50.0
+        }
+      ],
+      "max_duration_s": 70.0
+    },
+    {
+      "id": "motor_initial",
+      "label": "Motor - Initial Rotation (90 deg @ 2 RPM, 7.5 s)",
+      "lane": "motor",
+      "start_at_s": 10.0,
+      "device": "motor",
+      "steps": [
+        {
+          "op": "set_speed",
+          "rpm": 2.0
+        },
+        {
+          "op": "move_deg",
+          "deg": 90.0,
+          "forward": true
+        },
+        {
+          "op": "delay_s",
+          "value": 7.5
+        },
+        {
+          "op": "stop"
+        }
+      ],
+      "max_duration_s": 20.0
+    },
+    {
+      "id": "relay_open",
+      "label": "Relay - Open Valve ch1 (30 s)",
+      "lane": "relay",
+      "start_at_s": 15.0,
+      "device": "relay",
+      "steps": [
+        {
+          "op": "open",
+          "channel": 1
+        },
+        {
+          "op": "delay_s",
+          "value": 30.0
+        },
+        {
+          "op": "close",
+          "channel": 1
+        }
+      ],
+      "max_duration_s": 45.0
+    },
+    {
+      "id": "analyzer_ocp",
+      "label": "Analyzer - OCP Measurement (30 s)",
+      "lane": "analyzer",
+      "start_at_s": 15.0,
+      "device": "analyzer",
+      "steps": [
+        {
+          "op": "ocp",
+          "time": 30,
+          "freq": 1
+        },
+        {
+          "op": "wait_end",
+          "timeout_s": 60.0
+        },
+        {
+          "op": "stop"
+        }
+      ],
+      "max_duration_s": 60.0
+    },
+    {
+      "id": "motor_final",
+      "label": "Motor - Final Rotation (90 deg reverse, 7.5 s)",
+      "lane": "motor",
+      "start_at_s": 45.0,
+      "device": "motor",
+      "steps": [
+        {
+          "op": "set_speed",
+          "rpm": 2.0
+        },
+        {
+          "op": "move_deg",
+          "deg": 90.0,
+          "forward": false
+        },
+        {
+          "op": "delay_s",
+          "value": 7.5
+        },
+        {
+          "op": "stop"
+        }
+      ],
+      "max_duration_s": 20.0
+    }
+  ]
+}

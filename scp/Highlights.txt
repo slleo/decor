@@ -1,0 +1,5 @@
+1. Declarative JSON DSL with concurrent swimlanes for multi-instrument orchestration.
+2. Hardware abstraction layer with thread isolation and shared-bus arbitration.
+3. BNF-specified DSL and stage state machine with defined fault-recovery semantics.
+4. Crash-safe fsync audit trails; hardware-free simulation sharing the scheduler.
+5. Open-source (MIT); exercised in simulation, on a bench, and in an at-sea test.

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "name": "ocp_short",
+  "device": "analyzer",
+  "description": "Short open-circuit potential measurement (10 s, 1 Hz). Used as the post-processing stage of examples/simulate_example.json.",
+  "steps": [
+    { "op": "ocp", "time": 10, "freq": 1 },
+    { "op": "wait_end", "timeout_s": 30.0 },
+    { "op": "stop" }
+  ]
+}

@@ -1,0 +1,67 @@
+# =============================================================================
+# Git Attributes for the DECOR Project
+# =============================================================================
+
+# =============================================================================
+# Line Endings: Normalize to LF on commit, CRLF on checkout (Windows)
+# =============================================================================
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.txt text eol=lf
+*.bat text eol=crlf
+*.sh text eol=lf
+
+# =============================================================================
+# Binary Files: Do not modify
+# =============================================================================
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.exe binary
+*.dll binary
+*.so binary
+*.pyc binary
+*.pyd binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+
+# =============================================================================
+# Source Code: Mark as requiring diff
+# =============================================================================
+*.py diff=python
+*.md diff=markdown
+
+# =============================================================================
+# Documentation
+# =============================================================================
+*.md text eol=lf merge=union
+README.md export-ignore
+LICENSE export-ignore
+CHANGELOG.md export-ignore
+
+# =============================================================================
+# Build/Dist: Exclude from archives
+# =============================================================================
+build/ export-ignore
+dist/ export-ignore
+*.egg-info/ export-ignore
+__pycache__/ export-ignore
+.pytest_cache/ export-ignore
+
+# =============================================================================
+# Dev/CI/Test: Exclude from archives
+# =============================================================================
+.github/ export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore
+.vscode/ export-ignore
+.idea/ export-ignore
+*.spec.bak export-ignore
+test/ export-ignore

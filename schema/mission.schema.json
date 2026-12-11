@@ -1,0 +1,173 @@
+{
+  "$schema": "http://json-schema.org",
+  "$id": "https://decor.local/schema/mission.schema.json",
+  "title": "DECOR Declarative Mission and Suite Specification",
+  "description": "Formal JSON Schema (Draft-07) validating DECOR multi-instrument workflows and suites.",
+  "oneOf": [
+    { "$ref": "#/definitions/MissionDocument" },
+    { "$ref": "#/definitions/SuiteDocument" }
+  ],
+  "definitions": {
+    "MissionDocument": {
+      "type": "object",
+      "required": ["kind", "name", "execution", "stages"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "mission" },
+        "version": { "type": "integer", "minimum": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "enabled": { "type": "boolean", "default": true },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "experiment": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "execution": { "type": "string", "enum": ["timeline", "serial"] },
+        "on_fail": { "type": "string", "enum": ["abort", "continue"], "default": "abort" },
+        "on_offline": {
+          "type": "string",
+          "enum": ["wait_reconnect", "continue", "abort"],
+          "default": "wait_reconnect"
+        },
+        "reconnect_interval_s": { "type": "number", "minimum": 0.5, "default": 3.0 },
+        "reconnect_max_wait_s": { "type": "number", "minimum": 0, "default": 0 },
+        "schedule": { "$ref": "#/definitions/ScheduleConfig" },
+        "concurrency": { "$ref": "#/definitions/ConcurrencyConfig" },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/Stage" }
+        }
+      }
+    },
+    "SuiteDocument": {
+      "type": "object",
+      "required": ["kind", "name", "sequence"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "suite" },
+        "version": { "type": "integer", "minimum": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "enabled": { "type": "boolean", "default": true },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "experiment": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "on_fail": { "type": "string", "enum": ["abort", "continue"], "default": "abort" },
+        "schedule": { "$ref": "#/definitions/ScheduleConfig" },
+        "concurrency": { "$ref": "#/definitions/ConcurrencyConfig" },
+        "sequence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              { "type": "string", "minLength": 1 },
+              {
+                "type": "object",
+                "required": ["mission"],
+                "additionalProperties": false,
+                "properties": {
+                  "mission": { "type": "string", "minLength": 1 },
+                  "label": { "type": "string" },
+                  "skip": { "type": "boolean" }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "ScheduleConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tz": { "type": "string", "default": "Asia/Shanghai" },
+        "times": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^([01]?\\d|2[0-3]):([0-5]\\d)$" }
+        },
+        "enabled": { "type": "boolean", "default": true }
+      }
+    },
+    "ConcurrencyConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "type": "string", "enum": ["queue", "skip_if_busy"], "default": "queue" },
+        "device_lock": { "type": "boolean", "default": true }
+      }
+    },
+    "Stage": {
+      "type": "object",
+      "required": ["id", "device", "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "label": { "type": "string" },
+        "lane": { "type": "string", "minLength": 1 },
+        "start_at_s": { "type": "number", "minimum": 0 },
+        "device": {
+          "type": "string",
+          "enum": ["analyzer", "cs100m", "motor", "relay", "ctd", "timer"]
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/Step" }
+        },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "complete_when": { "$ref": "#/definitions/CompletionRule" },
+        "max_duration_s": { "type": "number", "exclusiveMinimum": 0 },
+        "on_timeout": {
+          "type": "string",
+          "enum": ["stop_then_continue", "stop_then_abort", "abort"],
+          "default": "stop_then_continue"
+        },
+        "delay_after_s": { "type": "number", "minimum": 0, "default": 0 },
+        "skip": { "type": "boolean", "default": false },
+        "on_offline": { "type": "string", "enum": ["wait_reconnect", "continue", "abort"] },
+        "reconnect_interval_s": { "type": "number", "minimum": 0.5 },
+        "reconnect_max_wait_s": { "type": "number", "minimum": 0 }
+      }
+    },
+    "CompletionRule": {
+      "type": "object",
+      "required": ["mode", "conditions"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "type": "string", "enum": ["any", "all"] },
+        "conditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["type"],
+            "additionalProperties": false,
+            "properties": {
+              "type": { "type": "string", "enum": ["exp_end", "data_stall", "script_done"] },
+              "window_s": { "type": "number", "exclusiveMinimum": 0 },
+              "min_stable": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "Step": {
+      "type": "object",
+      "required": ["op"],
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "ocp", "eis", "cv", "pot", "gal", "lsv", "dpv", "impe",
+            "open", "close", "jog", "delay", "latch", "interlock", "all_open", "all_close",
+            "set_speed", "move_deg", "move_counts", "stop",
+            "scan", "monitor_start", "monitor_stop", "command",
+            "wait_end", "delay_s", "log", "pause", "resume"
+          ]
+        },
+        "skip": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    }
+  }
+}

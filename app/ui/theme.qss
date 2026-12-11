@@ -1,0 +1,5 @@
+/* Legacy placeholder. Active themes:
+ *   app/ui/theme_dark.qss
+ *   app/ui/theme_light.qss
+ * Loaded by ThemeManager — do not rely on this file.
+ */

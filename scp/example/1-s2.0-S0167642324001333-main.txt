@@ -1,0 +1,242 @@
+ScienceofComputerProgramming240(2025)103210
+ContentslistsavailableatScienceDirect
+Science of Computer Programming
+journal homepage: www.elsevier.com/locate/scico
+Original Software Publication
+The VariCity ecosystem: City visualization of object-oriented
+variability in Java and TypeScript
+Philippe Collet∗, Johann Mortara, Yann Brault, Anne-Marie Dery-Pinna
+UniversitéCôted’Azur,CNRS,I3S,SophiaAntipolis,France
+A R T I C L E I N F O A B S T R A C T
+Keywords: In object-oriented variability-rich software systems, the implemented variability often relies on
+Program comprehension traditional mechanisms (i.e., inheritance, overloading, and design patterns). It is then not well-
+Software variability documented and buried in a single codebase, hampering its comprehension and maintenance.
+Reversee ngineering
+VariCityhelps developers understand the implemented variability in Java and TypeScript using
+Software visualization
+a 3D city metaphor in which classes are buildings shaped by the occurrences of variability
+Softwarecities
+implementations, while usage relationships form the city streets. Extensions of VariCitysupport
+IDE integration with navigation and spot zones with variability debt through quality metrics
+mapped on the city buildings.
+Metadata
+Codemetadatadescription
+Currentcodeversion v1
+Permanentlinktocode/repositoryusedforthiscodeversion https://deathstar3.github.io/varicity-ecosystem
+LegalCodeLicense LGPL
+Codeversioningsystemused git
+Softwarecodelanguages,tools,andservicesused Java,JavaScript,TypeScript,Python
+Compilationrequirements,operatingenvironments&dependencies Docker
+Ifavailable,linktodeveloperdocumentation/manual https://deathstar3.github.io/varicity-ecosystem
+Supportemailforquestions philippe.collet@univ-cotedazur.fr
+1. Motivation and significance
+Many variability-rich systems do not follow the whole set of principles of the Software Product Line paradigm. In Object-Oriented
+(OO) systems, the implementation of variability is progressively developed and evolved in a single codebase, using the traditional
+OO mechanisms (i.e., inheritance, overloading of methods and constructors, and design patterns). The variability management code
+is then intertwined with the structure and implementation of the business code, and without traceability to the domain knowledge,
+* Correspondingauthor.
+E-mailaddresses:philippe.collet@univ-cotedazur.fr(P.Collet),johann.mortara@univ-cotedazur.fr(J.Mortara),yann.brault@etu.univ-cotedazur.fr(Y.Brault),
+anne-marie.pinna@univ-cotedazur.fr(A.-M.Dery-Pinna).
+https://doi.org/10.1016/j.scico.2024.103210
+Received 27 February 2024; Received in revised form 30 July 2024; Accepted 16 September 2024
+Availableonline20September2024
+0167-6423/©2024ElsevierB.V.Allrightsarereserved,includingthosefortextanddatamining,AItraining,andsimilartechnologies.
+P.Collet,J.Mortara,Y.Braultetal. ScienceofComputerProgramming240(2025)103210
+Fig.1.VariCityarchitecture,withVariMetricsextensionsforJava.(Forinterpretationofthecolorsinthefigure(s),thereaderisreferredtothewebversionofthis
+article.)
+the identification and understanding of these variability implementations are hindered [1,2]. Moreover, as the OO mechanisms
+themselves are subject to technical debt issues, variability debt[3]is likely to be introduced at the code level.
+Previous research has demonstrated that when these mechanisms are used to implement variability, they exhibit a property known
+as symmetry[4,5]. Recent approaches, such as symfinderand its extensions[5–7,2], have used symmetries1in the OO mechanisms to
+detect potential variation points (vp-s) with variants in targeted systems. Dense zones of detected symmetries have also been found to
+indicate interesting locations of implemented variability[8]. However, the symfindergraph visualization becomes difficult to interpret
+in large systems, and it is challenging to incorporate information on quality metrics into this already complex visualization.
+To tackle these issues the VariCity ecosystem first provides the VariCity visualization, which uses the city metaphor to exhibit
+zones of interest, being zones of high density of variability implementations [9,10]. In this first visualization, the different forms
+of variability implementations are detected through the usage of symmetries and patterns in code, so that a 3D city representation
+is created. Buildings represent classes while the metrics on the number of symmetries (e.g., the number of overloaded methods)
+influence the building size and color. Contrary to the usual package-based organization in code-related city representations such as
+CodeCity[11]and Evo-Streets[12], the city streets are arranged according to the usage relationships between classes to reveal dense
+zones of variability. Inheritance is simply represented with hoverable aerial links. Variability-related design patterns are depicted
+as buildings with specific geometric forms on top, while some classes specified as entry points can help in shaping the whole city
+organization. The VariCityvisualization is available in two flavors of analyzed languages, namely Java and TypeScript.
+While this helps architects and developers understand the implemented variability, two drawbacks were identified: i) no support
+was provided to ease the browsing between the code and this visualization, ii) variability debt[3]related to quality metrics over the
+classes could not be easily coupled with the visualization. An extension of the VariCityfor Java implementation, named VariMetricswas
+then produced[13]. It first extends the VariCityvisualization by providing additional visual properties on the buildings representing
+classes to display some quality metrics, such as code duplication, code complexity, and test coverage. This visualization was extended
+as VariMetrics-IDE [14]with an integration into an IDE, IntelliJ, to support navigation between the source code and the elements
+of the city representation. This article focuses on the presentation of the functionalities and architecture of the Java and TypeScript
+versions of VariCity, as well as their extensions. The TypeScript part is entirely original and has not been previously published.
+2. Software description
+The VariCityecosystem is built around a toolchain to generate the visualization, itself available within a browser, or inside the
+IntelliJ IDE for the VariMetrics-IDEextension. We present its overall organization and main functionalities.
+2.1. Toolchain
+The main toolchain uses several scripts, an engine implemented in Java for the Java version, and in TypeScript for the TypeScript
+one, as well as a Neo4j graph database. It is packaged within a Docker container to increase its portability and facilitate its usage. The
+engine is an extension of the symfinderdetection system[5,2]. The toolchain is depicted on the upper part ofFig.1and organized as
+follows:
+(1&2) From a configuration file, bashand pythonscripts are run to fetch sources under the targeted tag or commit from some git
+repositories.
+1 For example, inheritance allows common elements (unchangeable) of multiple subclasses (the changeable parts) to be factored into a superclass.
+2
+P.Collet,J.Mortara,Y.Braultetal. ScienceofComputerProgramming240(2025)103210
+Fig.2.Elementsdisplayedbydefault.
+Table1
+Visualpropertiesandtheirdefaultcolor.
+Buildings
+Yellowcolor Variationpointthatispartofahotspot
+Bluecolor Nonvpclassthatispartofahotspot
+Graycolor Classthatisnotpartofahotspot
+BuildingTops
+Pyramidcrown Entrypointclass
+Domecrown Strategypattern
+Chimneyscrown Factorypattern
+InvertedPyramidcrown Templatepattern
+Spherecrown Decoratorpattern
+Streets
+Plan(red) Streetaggregatingentrypointclasses
+Plan/Underground(green) Usagerelationship
+Aerial(blue) Inheritancerelationship
+(3&4) Then, the symfinderengine translates the relevant parts of the code assets (e.g., classes, methods) into elements in the graph
+database, classes being nodes related by inheritance and usage relationships, methods being also nodes belonging to their
+classes. It then queries the graph nodes to identify variability-related symmetries on inheritance and overloading (a superclass
+being the unchanged part while its subclasses are the changing parts in the form of symmetry) with their metrics (e.g., number
+of overloaded methods, number of overloaded constructors). Design patterns implementing variability (Factory, Strategy,
+Decorator, Template) are also detected. Class nodes with their related metrics are then identified as potential vp-s with
+variants. Some dense zones of variability can then be determined through the proximity, by usage relationships, of classes
+with high metrics.
+(5) Finally, the engine is extended to generate a JSON file containing all information so that the rendering engine of VariCity,
+based on BabylonJS, can build the 3D representation of the city.
+The generation of the city is then organized according to the following principles (see Fig.2). Classes are buildings whose di-
+mensions evolve according to their method level variability metrics (method variants for the height and constructor variants for the
+width), exhibiting variability concentration at the method level inside a class. As for design patterns, the identified vpis highlighted
+through a specific crown (seeTable1). The streets in the city shape it according to the usage relationships, starting from entry point
+classes, representing interesting points given by the user to explore the system. These classes are positioned on a red street while
+other streets represent usage relationships. Additional usage relationships are represented as underground streets, and all inheritance
+relationships of a specific class as aerial links, both displayed when hovering its building. The dense zones of variability with hotspots
+are finally displayed with color (vp-s in yellow and variants in blue).
+On its side, the VariMetrics-IDEextension embeds within the IntelliJ IDE the Java version of the VariCityvisualization, extended
+with OO quality metrics. The lower part of Fig.1describes the extension of the toolchain flow. While the IDE plugin synchronizes
+the codebase as an input for the toolchain (step 2), information on the implemented variability of each class is extracted either from
+the SonarCloud site of the project or from a local SonarQube server (step 4′). They are then associated with the corresponding class
+node in the graph database (step 4′′). As OO quality metrics are usually individual measures of the classes, the visualization is then
+3
+P.Collet,J.Mortara,Y.Braultetal. ScienceofComputerProgramming240(2025)103210
+Fig.3.VariMetrics-IDEvisualizationofJFreeChart.
+enhanced with three display strategies. Buildings can be colored following a red-to-green sequence (fade),2saturation can be applied
+to keep the original colors while lightening or darkening them (intensity), and a crackled texture (cracks) can be applied with different
+levelsof cracks.
+2.2. Software functionalities
+Obviously, the main functionality of the visualization is the capability of browsing and zooming through the city to explore
+the dense zones of variability and then understand where and how variability is implemented. Besides, the visualization is itself
+configurable through several parameters, the first one being the entry pointclasses. All the corresponding buildings are placed on the
+main streets, all the using classes will appear along them with streets. As one discovers interesting classes while browsing the city,
+they can be added as new entry points, more entry points tending to generate a larger city to explore. The classes displayed are also
+dependent on the usage orientation (INto include only classes using the entry points,OUTfor the reverse usage,IN/OUTfor both
+ways). Finally, the usage level, an integer representing the number of hops between from the entry point classes to other classes using
+them, can be configured to adapt what is visualized in the city according to the complexity of the architecture of the system (a high
+usage level builds a larger city).
+In VariMetrics, the configuration step is enhanced to select different quality metrics, and for each of them, one of the display
+strategies among the three available (see above). In the VariMetrics-IDEintegration in IntelliJ, developers can use all the capabilities
+of VariCityand VariMetricswithout getting out of the development environment. As shown onFig.3, the visualization is placed into
+the IDE window and provides controls enabling bidirectional navigation between the visualization and the code. It is then possible
+to select multiple buildings in the visualization and to open their sources as tabs in the IDE. IntelliJ’s context menu has also been
+enriched, and right-clicking on a class in the editor panel proposes aFocus on This Classbutton, moving the visualization on
+the desired class.
+3. Illustrative examples
+3.1. Obtained visualizations
+As a first example, we take the application of the Java version of VariCityto JFreeChart, a Java library allowing to draw of different
+types of charts (cf.Fig.4a). Starting the configuration by setting the main classJFreeChartas an endpoint, the city exhibits a rich
+organization in which two high yellow buildings stand out. They correspond toXYPlotandCategoryPlot, which correspond to
+the two most configurable types of plots in the library. Using hovering, the user can see the different inheritance links and find the
+other kinds of plots, which are less variable. Some other characteristics of the library can also be devised. For example,LegendItem
+is a factory (with chimneys) and, due to its large base, exhibits an important number of constructor variants. However, although this
+class is internally dense in variability, it is a utility object that is not related to any other vp, and for this reason, is not characterized
+as a hotspot and is grey instead of yellow or blue. Fig.4b shows the visualization of the NetBeans systems, extracted from more than
+2 This default color palette is not adapted to color blindness, but all configuration options can be changed and saved.
+4
+P.Collet,J.Mortara,Y.Braultetal. ScienceofComputerProgramming240(2025)103210
+Fig.4.ThreeVariCityvisualizations.
+5 million lines of code. More details can be found in the other VariCityrelated papers[9,10]and the reproduction packages described
+in the next section.
+Concerning the TypeScript flavor of VariCity, Fig.4c shows a visualization obtained on the codebase of NestJS, a modular and
+extensible framework for back-end development in JavaScript. The highest building on the left is a Logger class, with heavily
+overloaded methods to handle different levels and ways of logging. The long avenue with many small blue buildings corresponds to
+the different exception classes handled by the framework. Behind the high buildings, a small avenue led by a strategy class represents
+the different kinds of servers that can be run by the framework. Overall, this shows that the variability in NestJS is related to the
+technical services, which is consistent with the fact that it is a back-end framework.
+As for VariMetrics, Fig.3presents another visualization of the JFreeChart system with quality metrics mapped to the building. It
+shows that the two classesCategoryPlotandXYPlot, being high buildings by their multiple method overloads, are also quality
+critical as they expose little test coverage, as shown by their cracks. In this example, the red-to-green scale is also used to show
+cognitive complexity, showing that no class related to variability is complex.
+3.2. Validation and reproduction packages
+While source code on GitHub and data, mainly on Zenodo, can all be accessed through the main page of the VariCityecosystem
+(https://deathstar3 .github .io /varicity -ecosystem/), we give here the main references to reproduction packages that have served for
+validation, as well as demonstration videos:
+• Reproduction package of the Java version of VariCity with 10 Java projects (the larger being around 4M loc) [15]: https://
+doi .org /10 .5281 /zenodo .5034199.
+• Demonstration video of VariCityfor Java[15]: https://youtu .be /89qSoskyRQI.
+• Reproduction package of the VariMetrics, with 7 Java projects (the larger being around 2.4M loc)[13]: https://doi .org /10 .5281 /
+zenodo .6644449.
+• Demonstration video of VariMetrics-IDE[14]: https://www .youtube .com /watch ?v =lRPK8nS5JMc.
+• Reproduction package for the TypeScript flavor of VariCity, specific to this publication: https://zenodo .org /doi /10 .5281 /zenodo .
+10709656.
+In addition to the manual validation conducted on each studied project in all these reproduction packages, the comprehensibility of
+VariCityhas been evaluated with a controlled experiment with more than 40 newcomers showing the gain brought to solve variability
+comprehension tasks on a medium-sized system compared to the use of an IDE[10]. Another study has also shown improvements in
+the measured qualities with VariMetricsafter some refactoring on quality-critical zones identified on the JFreeChart project[13].
+4. Conclusion
+In this article, we presented the VariCityecosystem, a city-based 3D visualization for understanding implemented OO variability.
+Taking the inputs from static analyzers over a codebase in Java or TypeScript, the toolchain produces an interactive and configurable
+3D representation of the implemented variability as a city. The Java version can be embedded in an IDE to ease navigation while
+some quality metrics can be mapped over the city building in its VariMetrics extension to reveal variability debt. The different
+flavors of VariCityare executable in Docker containers. They have been successfully applied to a large set of software systems, many
+being available through reproduction packages. We expect this kind of visualization to pave the way for similar solutions to help
+comprehend large variability-rich software systems with more complex architectures and mechanisms other than object orientation
+(e.g., API, micro-services, modules).
+5
+P.Collet,J.Mortara,Y.Braultetal. ScienceofComputerProgramming240(2025)103210
+CRediT authorship contribution statement
+Philippe Collet:Writing – original draft, Validation, Methodology, Conceptualization.Johann Mortara:Writing – original draft,
+Validation, Software, Project administration, Methodology, Conceptualization.Yann Brault:Writing – review & editing, Validation,
+Software.Anne-Marie Dery-Pinna:Writing – review & editing, Methodology, Conceptualization.
+Declaration of competing interest
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to
+influence the work reported in this paper.
+Acknowledgements
+We thank Paul-Marie Djekinnou, Florian Focas, and François Rigaut for their contribution in the development of VariCityfor Java,
+Patrick Anagonou, Guillaume Savornin, and Anton van der Tuijn for VariMetrics, João Brilhante, Charly Ducrocq, and Ludovic Marti
+for VariMetrics-IDE, Alexandre Arcil, Martin Bruel, Gabriel Cogne, Dan Nakache, and Chenzhou Liao for the TypeScript version of
+VariCity.
+References
+[1]Xh.Tërnava,P.Collet,Tracingimperfectlymodularvariabilityinsoftwareproductlineimplementation,in:InternationalConferenceonSoftwareReuse,ICSR
+’17,Springer,2017,pp.112–120.
+[2]X.Tërnava,J.Mortara,P.Collet,D.LeBerre,Identificationandvisualizationofvariabilityimplementationsinobject-orientedvariability-richsystems:a
+symmetry-basedapproach,J.Autom.Softw.Eng.(2022)1–52.
+[3]D.Wolfart,W.K.G.Assunção,J.Martinez,Variabilitydebt:characterization,causesandconsequences,in:XXBrazilianSymposiumonSoftwareQuality,2021,
+pp.1–10.
+[4]J.O.Coplien,L.Zhao,Symmetrybreakinginsoftwarepatterns,in:InternationalSymposiumonGenerativeandComponent-BasedSoftwareEngineering,GCSE
+2000,Springer,2000,pp.37–54.
+[5]Xh.Tërnava,J.Mortara,P.Collet,Identifyingandvisualizingvariabilityinobject-orientedvariability-richsystems,in:The23rdInternationalSystemsand
+SoftwareProductLineConference,ACMPress,Paris,France,2019,pp.231–243.
+[6]J.Mortara,Xh.Tërnava,P.Collet,Symfinder:atoolchainfortheidentificationandvisualizationofobject-orientedvariabilityimplementations,in:The23rd
+InternationalSystemsandSoftwareProductLineConference,vol.B,ACMPress,Paris,France,2019,pp.5–8.
+[7]J.Mortara,Xh.Tërnava,P.Collet,A.-M.Dery-Pinna,Extendingtheidentificationofobject-orientedvariabilityimplementationsusingusagerelationships,in:
+SPLC2021-25thACMInternationalSystemsandSoftwareProductLineConference,vol.B,ACM,Leicester,UnitedKingdom,2021,pp.1–8.
+[8]J.Mortara,Xh.Tërnava,P.Collet,Mappingfeaturestoautomaticallyidentifiedobject-orientedvariabilityimplementations-thecaseofArgoUML-SPL,in:
+Proceedingsofthe14thInternationalWorkingConferenceonVariabilityModellingofSoftware-IntensiveSystems,Magdeburg,Germany,2020,pp.1–9.
+[9]J.Mortara,P.Collet,A.-M.Dery-Pinna,Visualizationofobject-orientedvariabilityimplementationsascities,in:2021WorkingConferenceonSoftwareVisual-
+ization(VISSOFT),Luxembourg(Virtual),Luxembourg,2021,pp.76–87.
+[10] J.Mortara,P.Collet,A.-M.Dery-Pinna,Visualizationofobject-orientedsoftwareinacitymetaphor:comprehendingtheimplementedvariabilityanditstechnical
+debt,J.Syst.Softw.208(2024),https://doi.org/10.1016/j.jss.2023.111876.
+[11] R.Wettel,M.Lanza,CodeCity:3Dvisualizationoflarge-scalesoftware,in:Companionofthe30thInternationalConferenceonSoftwareEngineering,2008,
+pp.921–922.
+[12] F.Steinbrückner,C.Lewerentz,Understandingsoftwareevolutionwithsoftwarecities,Inf.Vis.12(2)(2013)200–216.
+[13] J.Mortara,P.Collet,A.-M.Dery-Pinna,Customizablevisualizationofqualitymetricsforobject-orientedvariabilityimplementations,in:Proceedingsofthe26th
+InternationalSystemsandSoftwareProductLineConference(SPLC’22),vol.A,ACM,Graz,Austria,2022,pp.1–12.
+[14] J.Mortara,P.Collet,A.Pinna-Dery,Ide-assistedvisualizationofindebtedOOvariabilityimplementations,in:SPLC’22:26thACMInternationalSystemsand
+SoftwareProductLineConference,vol.B,Graz,Austria,September12–16,2022,ACM,2022,pp.74–77.
+[15] J.Mortara,P.Collet,Xh.Tërnava,IdentifyingandmappingimplementedvariabilitiesinJavaandC++systemsusingsymfinder,in:24thACMInternational
+SystemsandSoftwareProductLineConference(SPLC’20),Montreal,QC,Canada,ACM,N.York,NY,USA,2020,pp.9–12,VirtualConference.
+6

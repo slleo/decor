@@ -1,0 +1,319 @@
+{
+  "kind": "mission",
+  "version": 1,
+  "name": "simulate_example",
+  "enabled": true,
+  "description": "Full-device showcase: CTD environment scan, relay valve control, stepper motor positioning, OCP warmup, EIS measurement, and script post-processing — all orchestrated on parallel swimlanes. Runs correctly in both simulate and live mode.",
+  "category": "Demo",
+  "experiment": "Simulate Example",
+  "tags": [
+    "demo",
+    "simulate",
+    "all-devices",
+    "timeline"
+  ],
+  "execution": "timeline",
+  "schedule": {
+    "tz": "Asia/Shanghai",
+    "times": [],
+    "enabled": true
+  },
+  "concurrency": {
+    "mode": "queue",
+    "device_lock": true
+  },
+  "on_fail": "continue",
+  "on_offline": "wait_reconnect",
+  "reconnect_interval_s": 3.0,
+  "reconnect_max_wait_s": 0.0,
+  "stages": [
+    {
+      "id": "ctd_env",
+      "label": "CTD · Environment Scan",
+      "tags": [
+        "environment",
+        "ctd"
+      ],
+      "lane": "ctd",
+      "start_at_s": 0.0,
+      "device": "ctd",
+      "steps": [
+        {
+          "op": "scan"
+        }
+      ],
+      "max_duration_s": 90.0,
+      "delay_after_s": 1.0
+    },
+    {
+      "id": "relay_flush",
+      "label": "Relay · Flush Valve ch1",
+      "tags": [
+        "valve",
+        "relay"
+      ],
+      "lane": "relay",
+      "start_at_s": 0.0,
+      "device": "relay",
+      "steps": [
+        {
+          "op": "open",
+          "channel": 1
+        },
+        {
+          "op": "delay_s",
+          "value": 5.0
+        },
+        {
+          "op": "close",
+          "channel": 1
+        }
+      ],
+      "max_duration_s": 30.0,
+      "delay_after_s": 1.0
+    },
+    {
+      "id": "wait_stab",
+      "label": "Delay 15 s",
+      "tags": [
+        "delay"
+      ],
+      "lane": "timer",
+      "start_at_s": 8.0,
+      "device": "timer",
+      "steps": [
+        {
+          "op": "delay_s",
+          "value": 15.0
+        }
+      ],
+      "max_duration_s": 60.0
+    },
+    {
+      "id": "motor_pos",
+      "label": "Stepper Motor · Position to 22.5°",
+      "tags": [
+        "posture",
+        "motor"
+      ],
+      "lane": "motor",
+      "start_at_s": 25.0,
+      "device": "motor",
+      "steps": [
+        {
+          "op": "set_speed",
+          "rpm": 8.0
+        },
+        {
+          "op": "move_deg",
+          "deg": 22.5,
+          "forward": true
+        },
+        {
+          "op": "delay_s",
+          "value": 5.0
+        },
+        {
+          "op": "stop"
+        }
+      ],
+      "max_duration_s": 90.0,
+      "delay_after_s": 2.0
+    },
+    {
+      "id": "ocp_warmup",
+      "label": "Electrochemistry · OCP Warmup",
+      "tags": [
+        "sample",
+        "analyzer"
+      ],
+      "lane": "analyzer",
+      "start_at_s": 30.0,
+      "device": "analyzer",
+      "steps": [
+        {
+          "op": "ocp",
+          "time": 90.0,
+          "freq": 1.0
+        },
+        {
+          "op": "wait_end",
+          "timeout_s": 180.0
+        },
+        {
+          "op": "stop"
+        }
+      ],
+      "complete_when": {
+        "mode": "any",
+        "conditions": [
+          {
+            "type": "exp_end"
+          },
+          {
+            "type": "data_stall",
+            "window_s": 20,
+            "min_stable": 6
+          }
+        ]
+      },
+      "max_duration_s": 300.0,
+      "delay_after_s": 2.0
+    },
+    {
+      "id": "relay_sample",
+      "label": "Relay · Sample Valve ch2",
+      "tags": [
+        "valve",
+        "relay"
+      ],
+      "lane": "relay",
+      "start_at_s": 130.0,
+      "device": "relay",
+      "steps": [
+        {
+          "op": "open",
+          "channel": 2
+        },
+        {
+          "op": "delay_s",
+          "value": 30.0
+        },
+        {
+          "op": "close",
+          "channel": 2
+        }
+      ],
+      "max_duration_s": 60.0,
+      "delay_after_s": 1.0
+    },
+    {
+      "id": "eis_main",
+      "label": "Electrochemistry · EIS",
+      "tags": [
+        "sample",
+        "analyzer"
+      ],
+      "lane": "analyzer",
+      "start_at_s": 130.0,
+      "device": "analyzer",
+      "steps": [
+        {
+          "op": "eis",
+          "init_f": 100000.0,
+          "final_f": 0.1,
+          "bias": 0.0,
+          "rel_ocp": false,
+          "amp": 0.01,
+          "points": 60
+        },
+        {
+          "op": "wait_end",
+          "timeout_s": 3600.0
+        },
+        {
+          "op": "stop"
+        }
+      ],
+      "complete_when": {
+        "mode": "any",
+        "conditions": [
+          {
+            "type": "exp_end"
+          },
+          {
+            "type": "data_stall",
+            "window_s": 20,
+            "min_stable": 6
+          }
+        ]
+      },
+      "max_duration_s": 3600.0,
+      "delay_after_s": 2.0
+    },
+    {
+      "id": "ctd_monitor",
+      "label": "CTD · Monitor During EIS",
+      "tags": [
+        "environment",
+        "ctd"
+      ],
+      "lane": "ctd",
+      "start_at_s": 130.0,
+      "device": "ctd",
+      "steps": [
+        {
+          "op": "monitor_start"
+        },
+        {
+          "op": "delay_s",
+          "value": 60.0
+        },
+        {
+          "op": "monitor_stop"
+        }
+      ],
+      "max_duration_s": 120.0,
+      "delay_after_s": 1.0
+    },
+    {
+      "id": "motor_home",
+      "label": "Stepper Motor · Return Home",
+      "tags": [
+        "posture",
+        "motor"
+      ],
+      "lane": "motor",
+      "start_at_s": 250.0,
+      "device": "motor",
+      "steps": [
+        {
+          "op": "set_speed",
+          "rpm": 8.0
+        },
+        {
+          "op": "move_deg",
+          "deg": 22.5,
+          "forward": false
+        },
+        {
+          "op": "delay_s",
+          "value": 5.0
+        },
+        {
+          "op": "stop"
+        }
+      ],
+      "max_duration_s": 90.0,
+      "delay_after_s": 2.0
+    },
+    {
+      "id": "wait_cooldown",
+      "label": "Delay 30 s",
+      "tags": [
+        "delay"
+      ],
+      "lane": "timer",
+      "start_at_s": 250.0,
+      "device": "timer",
+      "steps": [
+        {
+          "op": "delay_s",
+          "value": 30.0
+        }
+      ],
+      "max_duration_s": 60.0
+    },
+    {
+      "id": "script_post",
+      "label": "Script · Post-process",
+      "tags": [
+        "script"
+      ],
+      "lane": "script",
+      "start_at_s": 285.0,
+      "script": "analyzer/ocp_short.json",
+      "max_duration_s": 120.0
+    }
+  ]
+}

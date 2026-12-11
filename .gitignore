@@ -1,0 +1,178 @@
+# =============================================================================
+# Python & Virtual Environment
+# =============================================================================
+*.py[cod]
+*$py.class
+__pycache__/
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# =============================================================================
+# Documentation & Research (not part of core software)
+# =============================================================================
+manual/
+_unused/
+docs_external/
+*.pdf
+*.docx
+research_notes/
+
+# =============================================================================
+# IDE & Editor
+# =============================================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+.project
+.pydevproject
+.settings/
+
+# =============================================================================
+# Build & Packaging
+# =============================================================================
+*.spec.bak
+build/
+dist/
+*.exe
+*.dll
+*.so
+watchdog/
+onefile/
+oneDir/
+
+# =============================================================================
+# Runtime & Temporary Files
+# =============================================================================
+*.log
+*.ini
+!setting.ini.example
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# =============================================================================
+# Data & Logs
+# =============================================================================
+logs/
+# Runtime output (created on first run): per-mission CSV files and .meta.json sidecars,
+# manual-operation data under data/default/, and the daily run log.
+data/
+*.csv
+*.xlsx
+*.xls
+mission_schedule_state.json
+decor.heartbeat.json
+# Mission Library UI state (order / ticked missions); rewritten by the application
+script/missions/.library_ui.json
+
+# =============================================================================
+# Sensitive/Configuration Files
+# =============================================================================
+setting.ini
+secrets.json
+config.local.json
+.env
+.env.local
+*.pem
+*.key
+
+# =============================================================================
+# OS-specific
+# =============================================================================
+.DS_Store
+Thumbs.db
+*.lnk
+desktop.ini
+
+# =============================================================================
+# Test/Debug Output
+# =============================================================================
+output.txt
+debug_output.log
+test_results.json
+coverage/
+htmlcov/
+
+# =============================================================================
+# Watchdog & Maintenance Scripts (optional temporary tools)
+# =============================================================================
+watchdog_decor.py.bak
+*.backup
+
+# =============================================================================
+# Node/Frontend (if any frontend build)
+# =============================================================================
+node_modules/
+npm-debug.log
+yarn-error.log
+dist_frontend/
+
+# =============================================================================
+# Keep but can be rebuilt
+# =============================================================================
+# Allow spec files (they define the build)
+!marine_console.spec
+!watchdog.spec
+
+# Keep release resources
+!resources/
+!script/
+!app/
+
+# =============================================================================
+# DECOR-specific: backup files and temporary files
+# =============================================================================
+# Backup directories from iterative development
+scp/_backup_code_1208/
+scp/_backup_*/
+# Temporary script files during development
+scp/_*.py
+scp/_*.txt
+
+# SCP directory - exclude everything by default, then include specific files
+scp/*
+!scp/.gitignore
+!scp/manuscript.md
+!scp/corver letter.md
+!scp/要求.md
+
+# Heartbeat and state files (runtime artifacts)
+logs/*.csv
+logs/*.json
+logs/*.log
+logs/CasMarine.heartbeat.json
+logs/decor.heartbeat.json
+logs/device-api.log
+logs/mission_schedule_state.json
+data/*.csv
+data/*.json
+data/*.log
