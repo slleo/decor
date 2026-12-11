@@ -60,7 +60,7 @@ DECOR/
 
 ### 2. Install from Source
 ```bash
-git clone https://github.com/<your-org>/decor.git
+git clone https://github.com/slleo/decor.git
 cd decor
 pip install -r requirements.txt
 ```

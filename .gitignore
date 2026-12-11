@@ -158,12 +158,8 @@ scp/_backup_*/
 scp/_*.py
 scp/_*.txt
 
-# SCP directory - exclude everything by default, then include specific files
-scp/*
-!scp/.gitignore
-!scp/manuscript.md
-!scp/corver letter.md
-!scp/要求.md
+# SCP directory - exclude everything (manuscript, cover letter, and other files)
+scp/
 
 # Heartbeat and state files (runtime artifacts)
 logs/*.csv
